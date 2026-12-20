@@ -37,6 +37,6 @@ export function GoogleButton({ from = 'login' }: { from?: 'register' | 'login' }
     ) : (
       <button type="button" disabled className="btn-ghost flex w-full cursor-not-allowed items-center justify-center gap-2 opacity-60">{contents}</button>
     )}
-    {reason && <p role="status" className="text-[13px] font-semibold text-coral">{reason}</p>}
+    {reason && <p role="status" className="text-[13px] font-medium text-bad">{reason}</p>}
   </div>;
 }

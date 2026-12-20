@@ -37,8 +37,8 @@ export default function Register() {
   };
 
   return (
-    <AuthShell title="Create your account" subtitle="Host live quizzes for your next SBG BUK session." mood="cheer" caption="Players never need an account. Only hosts do."
-      footer={<>Already registered? <Link to="/login" className="font-bold text-text underline decoration-violet decoration-2 underline-offset-4">Sign in</Link></>}>
+    <AuthShell title="Create your account" subtitle="Host live quizzes for your next SBG BUK session."
+      footer={<>Already registered? <Link to="/login" className="font-semibold text-violet hover:underline">Sign in</Link></>}>
       <form onSubmit={submit} className="space-y-4">
         {googleError && <Alert>{googleError}</Alert>}
         <Field label="Full name" htmlFor="name">
@@ -54,7 +54,7 @@ export default function Register() {
           <input id="dept" className="input" placeholder="e.g. Computer Science" value={form.department} onChange={set('department')} />
         </Field>
         {error && <Alert>{error}</Alert>}
-        <button className="btn-primary w-full" disabled={busy}>{busy ? <Spinner /> : 'Create account'}</button>
+        <button className="btn-violet w-full" disabled={busy}>{busy ? <Spinner /> : 'Create account'}</button>
         <Divider />
         <GoogleButton from="register" />
       </form>

@@ -1,27 +1,42 @@
 import { ReactNode } from 'react';
-import { Nimbus, Sticker, Coin, Mood } from './art';
+import { Art, Img3D } from './three';
 
-/** Two-panel layout for sign-in and sign-up: the form on the left, a mascot scene on the right. */
-export function AuthShell({ title, subtitle, children, footer, mood = 'wave', caption }: {
-  title: string; subtitle: string; children: ReactNode; footer?: ReactNode; mood?: Mood; caption: string;
-}) {
+/** Floating 3D "app tile", as in the modular-interfaces reference. */
+function Tile({ art, className, dark = false }: { art: Art; className: string; dark?: boolean }) {
   return (
-    <main className="dots min-h-[calc(100dvh-72px)] px-4 py-10">
-      <div className="mx-auto grid max-w-5xl items-stretch gap-8 lg:grid-cols-[1fr_0.9fr]">
-        <div className="mx-auto w-full max-w-md">
-          <h1 className="font-display text-4xl font-extrabold">{title}</h1>
-          <p className="mt-2 text-[16px] text-muted">{subtitle}</p>
-          <div className="card mt-7 p-6 sm:p-7">{children}</div>
-          {footer && <p className="mt-6 text-center text-[15px] text-muted">{footer}</p>}
+    <div className={`absolute hidden h-24 w-24 place-items-center rounded-[26px] shadow-lift lg:grid ${dark ? 'bg-ink' : 'bg-surface'} ${className}`} aria-hidden>
+      <Img3D name={art} size={64} />
+    </div>
+  );
+}
+
+/** Cursor tag with a name, as in the portfolio reference. */
+function Cursor({ label, color, className }: { label: string; color: string; className: string }) {
+  return (
+    <div className={`absolute hidden items-start gap-1 lg:flex ${className}`} aria-hidden>
+      <svg width="18" height="18" viewBox="0 0 18 18" style={{ color }}><path d="M2 2 L16 8 L9 10 L7 16 Z" fill="currentColor" /></svg>
+      <span className="mt-3 rounded-full px-2.5 py-1 text-[12px] font-semibold text-white" style={{ background: color }}>{label}</span>
+    </div>
+  );
+}
+
+export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer?: ReactNode }) {
+  return (
+    <main className="dot-bg relative min-h-[calc(100dvh-72px)] overflow-hidden px-4 pb-16 pt-10 sm:pt-14">
+      <Tile art="controller" className="left-[8%] top-[14%] -rotate-6" dark />
+      <Tile art="trophy" className="right-[9%] top-[10%] rotate-6" />
+      <Tile art="rocket" className="bottom-[14%] left-[12%] rotate-3" />
+      <Tile art="brain" className="bottom-[18%] right-[11%] -rotate-6" dark />
+      <Cursor label="Zainab" color="#8B45FF" className="left-[22%] top-[44%]" />
+      <Cursor label="Tunde" color="#FF8A3D" className="right-[22%] top-[34%]" />
+
+      <div className="relative mx-auto w-full max-w-[420px]">
+        <div className="text-center">
+          <h1 className="text-[34px] font-bold leading-tight">{title}</h1>
+          <p className="mt-2 text-[15px] text-muted">{subtitle}</p>
         </div>
-        <div className="game-bg relative hidden overflow-hidden rounded-[32px] border-[3px] border-ink shadow-pop-lg lg:flex lg:flex-col lg:items-center lg:justify-center lg:p-10" aria-hidden>
-          <Sticker shape="star" size={52} className="absolute left-8 top-10 rotate-12" />
-          <Coin size={48} className="absolute right-10 top-16 animate-float" />
-          <Sticker shape="bolt" size={44} fill="#FF8A5B" className="absolute bottom-24 right-12" />
-          <Sticker shape="heart" size={36} fill="#FF7A9A" className="absolute bottom-16 left-12" />
-          <div className="animate-float"><Nimbus mood={mood} size={230} /></div>
-          <p className="mt-6 max-w-xs text-center font-display text-2xl font-extrabold leading-tight">{caption}</p>
-        </div>
+        <div className="card mt-8 p-6 sm:p-8">{children}</div>
+        {footer && <p className="mt-6 text-center text-[14px] text-muted">{footer}</p>}
       </div>
     </main>
   );

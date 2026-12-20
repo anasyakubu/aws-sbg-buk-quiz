@@ -1,42 +1,58 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Moon, Sun, LogOut, UserRound, History, LayoutGrid } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
+import { Moon, Sun } from 'lucide-react';
 import { Logo } from './Logo';
+import { Avatar } from './three';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
-const navLink = ({ isActive }: { isActive: boolean }) =>
-  `rounded-xl px-3 py-2 text-[15px] font-bold transition hover:bg-line/5 ${isActive ? 'bg-sun/40' : ''}`;
+const tab = ({ isActive }: { isActive: boolean }) =>
+  `rounded-full px-4 py-2 text-[14px] font-semibold transition ${isActive ? 'bg-surface text-text shadow-soft' : 'text-muted hover:text-text'}`;
 
 export function Navbar() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const { theme, toggle } = useTheme();
-  const navigate = useNavigate();
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-line bg-bg/90 backdrop-blur">
+    <header className="sticky top-0 z-40 bg-bg/85 backdrop-blur-md">
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-4">
         <Link to={user ? '/dashboard' : '/'} aria-label="BUK Quiz home" className="rounded-xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-violet">
           <Logo />
         </Link>
-        <nav className="flex items-center gap-1.5" aria-label="Main">
-          <NavLink to="/join" className={p => `${navLink(p)} hidden min-[420px]:inline-flex`}>Join a game</NavLink>
-          {user && <NavLink to="/dashboard" className={({ isActive }) => `${navLink({ isActive })} hidden sm:inline-flex items-center gap-1.5`}><LayoutGrid className="h-4 w-4" aria-hidden />My quizzes</NavLink>}
-          <button onClick={toggle} className="btn-ghost btn-icon ml-1" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+
+        <nav aria-label="Main" className="hidden items-center gap-1 rounded-full bg-line/60 p-1 md:flex">
+          <NavLink to="/join" className={tab}>Join a game</NavLink>
+          {user ? (
+            <>
+              <NavLink to="/dashboard" className={tab}>My quizzes</NavLink>
+              <NavLink to="/history" className={tab}>History</NavLink>
+            </>
+          ) : <NavLink to="/" end className={tab}>Home</NavLink>}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button onClick={toggle} className="btn-icon bg-surface text-text shadow-soft hover:text-violet" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
             {theme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
           {user ? (
-            <>
-              <Link to="/dashboard" className="btn-ghost btn-icon sm:hidden" aria-label="My quizzes"><LayoutGrid className="h-[18px] w-[18px]" /></Link>
-              <Link to="/history" className="btn-ghost btn-icon" aria-label="Game history"><History className="h-[18px] w-[18px]" /></Link>
-              <Link to="/profile" className="btn-ghost btn-icon" aria-label="Profile"><UserRound className="h-[18px] w-[18px]" /></Link>
-              <button onClick={() => { signOut(); navigate('/'); }} className="btn-ghost btn-icon hidden sm:inline-flex" aria-label="Sign out">
-                <LogOut className="h-[18px] w-[18px]" />
-              </button>
-            </>
+            <Link to="/profile" aria-label="Your profile" className="rounded-full focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-violet">
+              {user.avatarUrl
+                ? <img src={user.avatarUrl} alt="" className="h-11 w-11 rounded-full object-cover" />
+                : <Avatar name={user.name} size={44} />}
+            </Link>
           ) : (
-            <Link to="/login" className="btn-grape btn-sm ml-1">Sign in</Link>
+            <>
+              <Link to="/login" className="hidden px-2 text-[14px] font-semibold sm:inline">Log in</Link>
+              <Link to="/register" className="btn-dark btn-sm">Sign up</Link>
+            </>
           )}
-        </nav>
+        </div>
       </div>
+      {/* Phone tab bar for signed-in pages */}
+      <nav aria-label="Sections" className="mx-4 mb-2 flex items-center gap-1 rounded-full bg-line/60 p-1 md:hidden">
+        <NavLink to="/join" className={p => `${tab(p)} flex-1 text-center`}>Join</NavLink>
+        {user
+          ? <><NavLink to="/dashboard" className={p => `${tab(p)} flex-1 text-center`}>Quizzes</NavLink><NavLink to="/history" className={p => `${tab(p)} flex-1 text-center`}>History</NavLink></>
+          : <NavLink to="/" end className={p => `${tab(p)} flex-1 text-center`}>Home</NavLink>}
+      </nav>
     </header>
   );
 }

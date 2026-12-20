@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import { joinLive } from '../lib/live';
 import { getPlayerId } from '../lib/player';
 import { useAuth } from '../context/AuthContext';
 import { Alert, Spinner } from '../components/ui';
-import { Logo } from '../components/Logo';
-import { Nimbus, Sticker, Coin, Planet } from '../components/art';
+import { Img3D, Avatar } from '../components/three';
+import { StackCard } from '../components/game';
 
 export default function Join() {
   const [params] = useSearchParams();
@@ -17,6 +18,7 @@ export default function Join() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const reduce = useReducedMotion();
+  const preview = (name || user?.name || '').trim();
 
   const join = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,42 +39,45 @@ export default function Join() {
   };
 
   return (
-    <main className="game-bg safe-bottom relative flex min-h-dvh flex-col overflow-hidden px-4 pt-5">
-      <Link to="/" className="relative z-10 self-start rounded-xl" aria-label="BUK Quiz home"><Logo light /></Link>
+    <main className="quiz-bg safe-bottom flex min-h-dvh flex-col overflow-hidden">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pt-6">
+        <header className="flex items-center justify-between">
+          <Link to="/" className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 hover:bg-white/20" aria-label="Back to home"><ArrowLeft className="h-6 w-6" /></Link>
+          <span className="text-[17px] font-semibold">Join a game</span>
+          <span className="h-12 w-12" aria-hidden />
+        </header>
 
-      {/* background props */}
-      <Sticker shape="star" size={54} className="absolute left-[8%] top-[22%] rotate-12 opacity-90" />
-      <Planet size={90} className="absolute right-[6%] top-[14%] hidden animate-float sm:block" />
-      <Coin size={50} className="absolute bottom-[14%] left-[10%] hidden animate-float sm:block" style={{ animationDelay: '1.2s' }} />
-      <Sticker shape="bolt" size={46} fill="#FF8A5B" className="absolute bottom-[20%] right-[12%] -rotate-12" />
+        <div className="relative mt-10 flex justify-center">
+          <Img3D name="controller" size={150} className="rotate-[-10deg]" />
+          <Img3D name="sparkles" size={44} float className="absolute right-12 top-0" />
+        </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center pb-10 pt-24">
-        <motion.form onSubmit={join} noValidate
-          initial={reduce ? false : { y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-          className="relative rounded-[30px] border-[3px] border-ink bg-white p-6 pt-14 text-ink shadow-pop-lg sm:p-8 sm:pt-16">
-          <div className="absolute -top-[92px] left-1/2 -translate-x-1/2"><Nimbus mood={busy ? 'wow' : 'wave'} size={160} /></div>
-          <h1 className="text-center font-display text-3xl font-extrabold">Join the game</h1>
+        <motion.form onSubmit={join} noValidate className="mt-2"
+          initial={reduce ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 20 }}>
+          <StackCard>
+            <p className="text-[15px] text-[#A9A5B8]">Get ready</p>
+            <h1 className="mt-1 text-[26px] font-bold leading-tight">Enter the PIN on the big screen</h1>
 
-          <label htmlFor="pin" className="mt-6 block text-[14px] font-bold">Game PIN</label>
-          <input id="pin" inputMode="numeric" autoComplete="off" autoFocus={!pin} placeholder="000000"
-            className="mt-1.5 w-full rounded-2xl border-[3px] border-ink bg-lilac px-3 py-3 text-center font-display text-4xl font-extrabold tracking-[0.25em] outline-none placeholder:text-ink/20 focus:ring-4 focus:ring-violet/40"
-            value={pin} onChange={e => { setPin(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }} />
+            <label htmlFor="pin" className="sr-only">Game PIN</label>
+            <input id="pin" inputMode="numeric" autoComplete="off" autoFocus={!pin} placeholder="000 000"
+              className="mt-5 w-full rounded-[22px] border-2 border-[#ECE8F3] bg-white px-4 py-4 text-center text-[32px] font-bold tracking-[0.3em] text-ink outline-none placeholder:text-[#D9D4E5] focus:border-violet"
+              value={pin} onChange={e => { setPin(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }} />
 
-          <label htmlFor="nick" className="mt-5 block text-[14px] font-bold">Nickname</label>
-          <input id="nick" maxLength={24} autoFocus={Boolean(pin)} autoComplete="nickname"
-            className="mt-1.5 w-full rounded-2xl border-[3px] border-ink bg-white px-4 py-3 text-lg font-bold outline-none placeholder:font-medium placeholder:text-ink/35 focus:ring-4 focus:ring-violet/40"
-            placeholder={user?.name || 'e.g. CloudNinja'} value={name} onChange={e => { setName(e.target.value); setError(''); }} />
+            <label htmlFor="nick" className="mt-5 block text-[14px] font-semibold">Your nickname</label>
+            <div className="mt-2 flex items-center gap-3 rounded-[22px] border-2 border-[#ECE8F3] bg-white py-2 pl-2 pr-4 focus-within:border-violet">
+              <Avatar name={preview || '?'} size={44} />
+              <input id="nick" maxLength={24} autoFocus={Boolean(pin)} autoComplete="nickname"
+                className="min-w-0 flex-1 bg-transparent py-2 text-[17px] font-semibold text-ink outline-none placeholder:font-normal placeholder:text-[#A9A5B8]"
+                placeholder={user?.name || 'e.g. CloudNinja'} value={name} onChange={e => { setName(e.target.value); setError(''); }} />
+            </div>
+            <p className="mt-2 text-[12px] text-[#A9A5B8]">Your animal avatar comes from your nickname.</p>
 
-          {error && <div className="mt-4"><Alert className="!border-ink !text-ink">{error}</Alert></div>}
+            {error && <Alert className="mt-4">{error}</Alert>}
+          </StackCard>
 
-          <button className="btn-primary mt-6 w-full !border-ink !text-lg !shadow-pop-ink" disabled={busy}>
-            {busy ? <Spinner /> : "Let's play"}
-          </button>
+          <button className="btn-go mx-auto mt-8 flex w-full max-w-[300px]" disabled={busy}>{busy ? <Spinner /> : "Let's play"}</button>
         </motion.form>
-        <p className="mt-5 text-center text-[14px] font-medium text-white/80">
-          If your connection drops mid-game, open this page again. Your score is kept.
-        </p>
+        <p className="mt-6 pb-6 text-center text-[13px] text-white/75">If your connection drops, open this page again. Your score is kept.</p>
       </div>
     </main>
   );

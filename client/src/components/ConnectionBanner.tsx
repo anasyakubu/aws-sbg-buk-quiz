@@ -24,9 +24,9 @@ export function ConnectionBanner() {
   }, [live]);
   if (!live || status === 'online') return null;
   return (
-    <div role="status" aria-live="polite" className="sticky top-0 z-50 flex items-center justify-center gap-2 border-b-2 border-ink bg-sun px-4 py-2.5 text-center text-[14px] font-bold text-ink">
+    <div role="status" aria-live="polite" className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-sun px-4 py-2.5 text-center text-[14px] font-semibold text-ink">
       {status === 'offline'
-        ? <><WifiOff className="h-4 w-4 shrink-0" aria-hidden /> You're offline. Reconnect to keep playing — your score is saved.</>
+        ? <><WifiOff className="h-4 w-4 shrink-0" aria-hidden /> You're offline. Reconnect to keep playing. Your score is saved.</>
         : <><RefreshCw className="h-4 w-4 shrink-0 animate-spin" aria-hidden /> Reconnecting to the game…</>}
     </div>
   );

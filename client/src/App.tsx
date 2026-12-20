@@ -26,7 +26,7 @@ function Protected({ children }: { children: JSX.Element }) {
 
 export default function App() {
   const { pathname } = useLocation();
-  const fullscreen = pathname.startsWith('/play') || pathname.startsWith('/host/') || pathname === '/join';
+  const fullscreen = pathname === '/' || pathname.startsWith('/play') || pathname.startsWith('/host/') || pathname === '/join';
   return (
     <div className="min-h-dvh">
       <ConnectionBanner />

@@ -34,8 +34,8 @@ export default function Login() {
   };
 
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to create and host quizzes." mood="wave" caption="Your quizzes are right where you left them."
-      footer={<>New here? <Link to="/register" className="font-bold text-text underline decoration-violet decoration-2 underline-offset-4">Create an account</Link></>}>
+    <AuthShell title="Welcome back" subtitle="Sign in to create and host quizzes."
+      footer={<>New here? <Link to="/register" className="font-semibold text-violet hover:underline">Create an account</Link></>}>
       <form onSubmit={submit} className="space-y-4">
         {googleError && <Alert>{googleError}</Alert>}
         <Field label="Email" htmlFor="email">
@@ -45,7 +45,7 @@ export default function Login() {
           <input id="password" type="password" required autoComplete="current-password" className="input" value={password} onChange={e => setPassword(e.target.value)} />
         </Field>
         {error && <Alert>{error}</Alert>}
-        <button className="btn-primary w-full" disabled={busy}>{busy ? <Spinner /> : 'Sign in'}</button>
+        <button className="btn-violet w-full" disabled={busy}>{busy ? <Spinner /> : 'Sign in'}</button>
         <Divider />
         <GoogleButton />
       </form>
@@ -55,8 +55,8 @@ export default function Login() {
 
 export function Divider() {
   return (
-    <div className="flex items-center gap-3 text-[13px] font-bold text-muted" aria-hidden>
-      <span className="h-0.5 flex-1 bg-line/15" />or<span className="h-0.5 flex-1 bg-line/15" />
+    <div className="flex items-center gap-3 text-[13px] font-medium text-muted" aria-hidden>
+      <span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" />
     </div>
   );
 }

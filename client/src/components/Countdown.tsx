@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlarmClock } from 'lucide-react';
+import { Img3D } from './three';
 
 /** Milliseconds left until a server deadline, corrected for clock skew. */
 export function useRemaining(deadline: number, skew: number, active = true) {
@@ -14,7 +14,9 @@ export function useRemaining(deadline: number, skew: number, active = true) {
   return remaining;
 }
 
-interface Props { deadline: number; skew: number; timeLimit: number; variant?: 'pill' | 'ring' | 'bar' }
+const mmss = (secs: number) => `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+
+interface Props { deadline: number; skew: number; timeLimit: number; variant?: 'pill' | 'ring' }
 
 export function Countdown({ deadline, skew, timeLimit, variant = 'pill' }: Props) {
   const remaining = useRemaining(deadline, skew);
@@ -23,33 +25,25 @@ export function Countdown({ deadline, skew, timeLimit, variant = 'pill' }: Props
   const urgent = secs <= 5;
 
   if (variant === 'ring') {
-    const r = 44, c = 2 * Math.PI * r;
+    const r = 42, c = 2 * Math.PI * r;
     return (
-      <div className={`relative grid h-28 w-28 shrink-0 place-items-center ${urgent && secs > 0 ? 'animate-wiggle' : ''}`} role="timer" aria-label={`${secs} seconds remaining`}>
+      <div className={`relative grid h-28 w-28 shrink-0 place-items-center rounded-full bg-white shadow-lift ${urgent && secs > 0 ? 'animate-shake' : ''}`} role="timer" aria-label={`${secs} seconds remaining`}>
         <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden>
-          <circle cx="50" cy="50" r={r} fill="#fff" stroke="#1C1530" strokeWidth="10" />
-          <circle cx="50" cy="50" r={r} fill="none" stroke={urgent ? '#F0445A' : '#FFC233'} strokeWidth="6"
-            strokeDasharray={c} strokeDashoffset={c * (1 - pct)} strokeLinecap="round" style={{ transition: 'stroke-dashoffset 0.1s linear' }} />
+          <circle cx="50" cy="50" r={r} fill="none" stroke="#F1EAFF" strokeWidth="8" />
+          <circle cx="50" cy="50" r={r} fill="none" stroke={urgent ? '#EF4444' : '#8B45FF'} strokeWidth="8" strokeLinecap="round"
+            strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: 'stroke-dashoffset 0.1s linear' }} />
         </svg>
-        <span className={`relative font-display text-4xl font-extrabold tabular-nums ${urgent ? 'text-coral' : 'text-ink'}`}>{secs}</span>
-      </div>
-    );
-  }
-
-  if (variant === 'bar') {
-    return (
-      <div className="h-4 overflow-hidden rounded-full border-2 border-ink bg-white/15" aria-hidden>
-        <div className={`h-full rounded-full ${urgent ? 'bg-coral' : 'bg-sun'}`} style={{ width: `${pct * 100}%`, transition: 'width 0.1s linear' }} />
+        <span className={`relative text-4xl font-bold tabular-nums ${urgent ? 'text-bad' : 'text-royal'}`}>{secs}</span>
       </div>
     );
   }
 
   return (
     <span role="timer" aria-label={`${secs} seconds remaining`}
-      className={`inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1.5 font-display text-lg font-extrabold tabular-nums shadow-pop-ink
-        ${urgent ? 'animate-wiggle bg-coral text-white' : 'bg-white text-ink'}`}>
-      <AlarmClock className="h-5 w-5" aria-hidden />
-      0:{String(secs).padStart(2, '0')}
+      className={`inline-flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-[18px] font-bold tabular-nums text-white transition-colors
+        ${urgent ? 'bg-bad' : 'bg-violet'} ${urgent && secs > 0 ? 'animate-shake' : ''}`}>
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-white"><Img3D name="alarm" size={24} className="!drop-shadow-none" /></span>
+      {mmss(secs)}
     </span>
   );
 }
