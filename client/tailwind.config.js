@@ -1,24 +1,47 @@
 /** @type {import('tailwindcss').Config} */
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: '#16191F', soft: '#232A34', line: '#2E3642' }, // AWS Squid Ink family
-        amber: { aws: '#FF9900', dark: '#E68A00' },                    // AWS Orange
-        paper: '#FFFFFF',
-        fog: '#F5F6F7',
+        // Theme-aware tokens (switch with .dark)
+        bg: v('bg'),
+        surface: v('surface'),
+        text: v('text'),
+        line: v('line'),
+        muted: v('muted'),
+        // Fixed brand colours
+        ink: '#1C1530',
+        grape: { DEFAULT: '#4B1FB8', deep: '#2A0E73', light: '#7B4DFF' },
+        lilac: '#E9E1FF',
+        sun: '#FFC233',
+        tomato: '#E5484D',
+        ocean: '#1E6FE0',
+        violet: '#8A4DFF',
+        mint: '#1FBF84',
+        coral: '#F0445A',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        sans: ['Figtree', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(22,25,31,0.06), 0 4px 16px rgba(22,25,31,0.06)',
-        lift: '0 2px 4px rgba(22,25,31,0.08), 0 12px 32px rgba(22,25,31,0.10)',
+        'pop-sm': '2px 3px 0 0 rgb(var(--line))',
+        pop: '4px 5px 0 0 rgb(var(--line))',
+        'pop-lg': '7px 8px 0 0 rgb(var(--line))',
+        'pop-ink': '4px 5px 0 0 #1C1530',
       },
-      borderRadius: { card: '14px' },
+      keyframes: {
+        float: { '0%,100%': { transform: 'translateY(0) rotate(var(--r,0deg))' }, '50%': { transform: 'translateY(-10px) rotate(var(--r,0deg))' } },
+        wiggle: { '0%,100%': { transform: 'rotate(-4deg)' }, '50%': { transform: 'rotate(4deg)' } },
+      },
+      animation: {
+        float: 'float 5s ease-in-out infinite',
+        wiggle: 'wiggle 1.6s ease-in-out infinite',
+      },
     },
   },
   plugins: [],

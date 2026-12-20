@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { ConnectionBanner } from './components/ConnectionBanner';
-import { Spinner } from './components/ui';
+import { LoadingScreen } from './components/ui';
 import { useAuth } from './context/AuthContext';
 
 const Landing = lazy(() => import('./pages/Landing'));
@@ -20,18 +20,18 @@ const History = lazy(() => import('./pages/History'));
 
 function Protected({ children }: { children: JSX.Element }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="grid min-h-[60vh] place-items-center"><Spinner className="h-7 w-7" /></div>;
+  if (loading) return <LoadingScreen label="Checking your account…" />;
   return user ? children : <Navigate to="/login" replace />;
 }
 
 export default function App() {
   const { pathname } = useLocation();
-  const fullscreen = pathname.startsWith('/play') || pathname.startsWith('/host/');
+  const fullscreen = pathname.startsWith('/play') || pathname.startsWith('/host/') || pathname === '/join';
   return (
     <div className="min-h-dvh">
       <ConnectionBanner />
       {!fullscreen && <Navbar />}
-      <Suspense fallback={<div className="grid min-h-[60vh] place-items-center"><Spinner className="h-7 w-7" /></div>}>
+      <Suspense fallback={<LoadingScreen />}>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />

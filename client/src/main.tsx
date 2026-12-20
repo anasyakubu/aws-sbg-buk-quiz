@@ -13,7 +13,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <AuthProvider>
         <BrowserRouter>
           <App />
-          <Toaster position="top-center" toastOptions={{ style: { borderRadius: '10px', fontWeight: 500 } }} />
+          <Toaster position="top-center" toastOptions={{ style: { borderRadius: '16px', fontWeight: 700, border: '2px solid #1C1530', boxShadow: '3px 4px 0 #1C1530', color: '#1C1530' } }} />
         </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>

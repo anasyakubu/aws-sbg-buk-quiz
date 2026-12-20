@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, setToken } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
-import { Spinner } from '../components/ui';
+import { LoadingScreen } from '../components/ui';
 import type { User } from '../lib/types';
 
 export default function OAuthCallback() {
@@ -25,5 +25,5 @@ export default function OAuthCallback() {
       .catch(() => { setToken(null); navigate('/login?error=google_failed', { replace: true }); });
   }, []); // Run once: StrictMode re-runs the effect but the saved token remains available.
 
-  return <div className="grid min-h-[60vh] place-items-center"><Spinner className="h-7 w-7" /></div>;
+  return <LoadingScreen label="Signing you in…" />;
 }

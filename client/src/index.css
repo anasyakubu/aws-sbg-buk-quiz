@@ -2,40 +2,89 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; -webkit-tap-highlight-color: transparent; }
+/* Colour tokens as RGB triplets so Tailwind opacity modifiers work. */
+:root {
+  --bg: 243 238 255;
+  --surface: 255 255 255;
+  --text: 28 21 48;
+  --line: 28 21 48;
+  --muted: 96 86 128;
+  color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
+}
+.dark {
+  --bg: 22 15 42;
+  --surface: 38 28 70;
+  --text: 245 241 255;
+  --line: 6 3 16;
+  --muted: 176 166 208;
+  color-scheme: dark;
+}
+
 html { min-width: 320px; overflow-x: clip; }
 #root { min-height: 100dvh; }
 main { min-width: 0; }
 img, svg, video { max-width: 100%; }
 .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-.dark { color-scheme: dark; }
 
 body {
-  @apply bg-fog text-ink antialiased dark:bg-ink dark:text-fog;
+  @apply bg-bg font-sans text-text antialiased;
   overflow-wrap: break-word;
-  font-feature-settings: 'cv11', 'ss01';
+}
+h1, h2, h3 { @apply font-display; letter-spacing: -0.02em; }
+
+/* Dotted paper texture used on app pages; game screens use .game-bg. */
+.dots {
+  background-image: radial-gradient(rgb(var(--line) / 0.09) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+.game-bg {
+  background-color: #3A15A0;
+  background-image:
+    radial-gradient(rgba(255,255,255,0.08) 1.4px, transparent 1.4px),
+    radial-gradient(120% 70% at 50% -10%, #6A3BF0 0%, transparent 60%),
+    linear-gradient(180deg, #4B1FB8 0%, #2A0E73 100%);
+  background-size: 24px 24px, 100% 100%, 100% 100%;
+  color: #fff;
 }
 
 @layer components {
-  .card { @apply rounded-card border border-black/[0.07] bg-paper shadow-card dark:border-ink-line dark:bg-ink-soft; }
+  .card {
+    @apply rounded-[24px] border-2 border-line bg-surface shadow-pop;
+  }
+  .card-flat { @apply rounded-[20px] border-2 border-line bg-surface; }
+
   .input {
-    @apply min-w-0 w-full rounded-lg border border-black/10 bg-paper px-3.5 py-2.5 text-[15px] outline-none transition
-      placeholder:text-ink/35 focus:border-amber-aws focus:ring-2 focus:ring-amber-aws/25
-      dark:border-ink-line dark:bg-ink dark:placeholder:text-fog/30;
+    @apply min-w-0 w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[16px] font-medium text-text outline-none transition
+      placeholder:text-muted/70 focus:ring-4 focus:ring-violet/30 disabled:opacity-60;
   }
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[15px] font-semibold
-      transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50
-      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-aws;
+    @apply inline-flex min-h-[48px] select-none items-center justify-center gap-2 rounded-2xl border-2 border-line px-5 py-2.5
+      font-display text-[16px] font-bold shadow-pop-sm transition-[transform,box-shadow,background-color] duration-150
+      hover:-translate-y-0.5 hover:shadow-pop active:translate-y-[2px] active:shadow-none
+      disabled:pointer-events-none disabled:opacity-50
+      focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-violet;
   }
-  .btn-primary { @apply btn bg-amber-aws text-ink hover:bg-amber-dark; }
-  .btn-dark { @apply btn bg-ink text-paper hover:bg-ink-soft dark:bg-paper dark:text-ink dark:hover:bg-fog; }
-  .btn-ghost { @apply btn border border-black/10 bg-transparent hover:bg-black/[0.04] dark:border-ink-line dark:hover:bg-white/[0.06]; }
-  .btn-danger { @apply btn border border-red-600/25 bg-transparent text-red-600 hover:bg-red-600/10 dark:text-red-400; }
-  .label { @apply mb-1.5 block text-[13px] font-semibold text-ink/70 dark:text-fog/70; }
-  .skeleton { @apply animate-pulse rounded-lg bg-black/[0.07] dark:bg-white/[0.08]; }
+  .btn-primary { @apply btn bg-sun text-ink; }
+  .btn-grape { @apply btn bg-grape text-white; }
+  .btn-mint { @apply btn bg-mint text-ink; }
+  .btn-ghost { @apply btn bg-surface text-text; }
+  .btn-danger { @apply btn bg-surface text-coral; }
+  .btn-icon { @apply btn !min-h-0 h-11 w-11 !px-0 !py-0; }
+  .btn-sm { @apply !min-h-[38px] !rounded-xl !px-3 !py-1.5 text-sm; }
+
+  .label { @apply mb-1.5 block text-[14px] font-bold text-text; }
+  .hint { @apply text-[14px] text-muted; }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 py-1 text-[13px] font-bold;
+  }
+  .skeleton { @apply animate-pulse rounded-[20px] bg-line/10; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

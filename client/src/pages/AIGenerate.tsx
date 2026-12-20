@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowLeft } from 'lucide-react';
 import { api } from '../lib/api';
 import type { Question } from '../lib/types';
-import { Field, Spinner } from '../components/ui';
+import { Alert, Field, Spinner } from '../components/ui';
+import { Nimbus, Sticker } from '../components/art';
 
 interface Provider { id: 'openai' | 'anthropic'; name: string; configured: boolean; }
 
@@ -27,78 +28,98 @@ export default function AIGenerate() {
 
   const generate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
+    if (!form.topic.trim()) return toast.error('Enter a topic for the quiz.');
     setBusy(true);
     try {
       const { questions } = await api<{ questions: Question[] }>('/ai/generate', {
         method: 'POST',
         body: JSON.stringify({ ...form, language: form.language || undefined, audience: form.audience || undefined }),
       }, false);
-      toast.success(`Drafted ${questions.length} questions — review and edit before publishing.`);
+      toast.success(`Drafted ${questions.length} questions. Review them before hosting.`);
       navigate('/quiz/new', {
-        state: { draft: { title: `${form.topic} quiz`, category: 'AWS', aiGenerated: true, questions } },
+        state: { draft: { title: `${form.topic.trim()} quiz`, category: 'AWS', aiGenerated: true, questions } },
       });
     } catch (err: any) { toast.error(err.message); }
     finally { setBusy(false); }
   };
 
-  const anyConfigured = providers.some(p => p.configured);
+  // If the provider list could not load, let the server decide and report any problem.
+  const anyConfigured = providers.length === 0 || providers.some(p => p.configured);
+  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm(f => ({ ...f, [k]: v }));
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-8">
-      <button onClick={() => navigate('/dashboard')} className="btn-ghost mb-5 !min-h-0 !px-3 !py-1.5 text-sm"><ArrowLeft className="h-4 w-4" /> Back</button>
-      <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight"><Sparkles className="h-6 w-6 text-amber-dark dark:text-amber-aws" /> Generate a quiz with AI</h1>
-      <p className="mt-1 text-sm text-ink/55 dark:text-fog/55">The draft opens in the editor — nothing goes live until you've reviewed every question.</p>
+    <main className="dots min-h-[calc(100dvh-72px)]">
+      <div className="mx-auto max-w-2xl px-4 py-8">
+        <button onClick={() => navigate('/dashboard')} className="btn-ghost btn-sm mb-6"><ArrowLeft className="h-4 w-4" aria-hidden /> My quizzes</button>
 
-      {providers.length > 0 && !anyConfigured && (
-        <p role="alert" className="mt-5 rounded-lg bg-amber-aws/15 px-4 py-3 text-sm font-medium">
-          No AI provider is configured yet. Add OPENAI_API_KEY or ANTHROPIC_API_KEY to the server's .env file.
-        </p>
-      )}
-
-      <form onSubmit={generate} className="card mt-6 space-y-4 p-6">
-        <Field label="Provider" htmlFor="prov">
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="AI provider">
-            {providers.map(p => (
-              <button key={p.id} type="button" role="radio" aria-checked={form.provider === p.id}
-                disabled={!p.configured}
-                onClick={() => setForm(f => ({ ...f, provider: p.id }))}
-                className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition disabled:opacity-40 ${form.provider === p.id
-                  ? 'border-amber-aws bg-amber-aws/10 text-amber-dark dark:text-amber-aws'
-                  : 'border-black/10 hover:border-amber-aws/50 dark:border-ink-line'}`}>
-                {p.name}{!p.configured && ' (not configured)'}
-              </button>
-            ))}
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-4xl font-extrabold leading-tight">Draft a quiz with AI</h1>
+            <p className="mt-2 max-w-md text-[16px] text-muted">The draft opens in the editor. Nothing goes live until you have checked every question.</p>
           </div>
-        </Field>
-        <Field label="Topic" htmlFor="topic">
-          <input id="topic" required className="input" placeholder="e.g. Amazon S3 storage classes" value={form.topic} onChange={e => setForm(f => ({ ...f, topic: e.target.value }))} />
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Difficulty" htmlFor="diff">
-            <select id="diff" className="input" value={form.difficulty} onChange={e => setForm(f => ({ ...f, difficulty: e.target.value }))}>
-              <option value="easy">Easy</option><option value="medium">Medium</option>
-              <option value="hard">Hard</option><option value="mixed">Mixed</option>
-            </select>
-          </Field>
-          <Field label="Questions" htmlFor="count">
-            <input id="count" type="number" min={1} max={20} className="input" value={form.count} onChange={e => setForm(f => ({ ...f, count: Math.max(1, Math.min(20, Number(e.target.value) || 5)) }))} />
-          </Field>
-          <Field label="Seconds each" htmlFor="tpq">
-            <input id="tpq" type="number" min={5} max={300} className="input" value={form.timePerQuestion} onChange={e => setForm(f => ({ ...f, timePerQuestion: Math.max(5, Math.min(300, Number(e.target.value) || 20)) }))} />
-          </Field>
+          <div className="relative hidden shrink-0 sm:block">
+            <Sticker shape="spark" size={30} className="absolute -left-4 top-0" />
+            <Nimbus mood={busy ? 'think' : 'cool'} size={150} />
+          </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Programming language (optional)" htmlFor="lang">
-            <input id="lang" className="input" placeholder="e.g. Python" value={form.language} onChange={e => setForm(f => ({ ...f, language: e.target.value }))} />
+
+        {!anyConfigured && (
+          <div className="mt-6"><Alert tone="info">No AI provider is set up yet. Add OPENAI_API_KEY or ANTHROPIC_API_KEY to the server environment.</Alert></div>
+        )}
+
+        <form onSubmit={generate} className="card mt-6 space-y-5 p-6 sm:p-7">
+          <Field label="Topic" htmlFor="topic">
+            <input id="topic" required className="input font-display text-lg font-bold" placeholder="e.g. Amazon S3 storage classes" value={form.topic} onChange={e => set('topic', e.target.value)} />
           </Field>
-          <Field label="Audience (optional)" htmlFor="aud">
-            <input id="aud" className="input" placeholder="e.g. beginners at a cloud workshop" value={form.audience} onChange={e => setForm(f => ({ ...f, audience: e.target.value }))} />
-          </Field>
-        </div>
-        <button className="btn-primary w-full" disabled={busy || !anyConfigured}>
-          {busy ? <><Spinner /> Drafting questions…</> : <>Generate draft <ArrowRight className="h-4 w-4" /></>}
-        </button>
-      </form>
+
+          {providers.length > 0 && (
+            <fieldset>
+              <legend className="label">AI provider</legend>
+              <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="AI provider">
+                {providers.map(p => (
+                  <button key={p.id} type="button" role="radio" aria-checked={form.provider === p.id}
+                    disabled={!p.configured} onClick={() => set('provider', p.id)}
+                    className={`rounded-2xl border-2 border-line px-3 py-3 text-[15px] font-bold transition disabled:opacity-40 ${form.provider === p.id ? 'bg-sun text-ink shadow-pop-sm' : 'bg-surface hover:bg-line/5'}`}>
+                    {p.name}{!p.configured && <span className="block text-[12px] font-semibold">Not set up</span>}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          <fieldset>
+            <legend className="label">Difficulty</legend>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Difficulty">
+              {['easy', 'medium', 'hard', 'mixed'].map(d => (
+                <button key={d} type="button" role="radio" aria-checked={form.difficulty === d} onClick={() => set('difficulty', d)}
+                  className={`rounded-full border-2 border-line px-4 py-1.5 text-[15px] font-bold capitalize transition ${form.difficulty === d ? 'bg-grape text-white' : 'bg-surface hover:bg-line/5'}`}>
+                  {d}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={`Number of questions: ${form.count}`} htmlFor="count">
+              <input id="count" type="range" min={1} max={20} className="w-full accent-[#4B1FB8]" value={form.count} onChange={e => set('count', Number(e.target.value))} />
+            </Field>
+            <Field label="Seconds per question" htmlFor="tpq">
+              <input id="tpq" type="number" min={5} max={300} className="input" value={form.timePerQuestion} onChange={e => set('timePerQuestion', Math.max(5, Math.min(300, Number(e.target.value) || 20)))} />
+            </Field>
+            <Field label="Programming language (optional)" htmlFor="lang">
+              <input id="lang" className="input" placeholder="e.g. Python" value={form.language} onChange={e => set('language', e.target.value)} />
+            </Field>
+            <Field label="Audience (optional)" htmlFor="aud">
+              <input id="aud" className="input" placeholder="e.g. first-year students" value={form.audience} onChange={e => set('audience', e.target.value)} />
+            </Field>
+          </div>
+
+          <button className="btn-primary w-full" disabled={busy || !anyConfigured}>
+            {busy ? <><Spinner /> Writing {form.count} questions…</> : <><Sparkles className="h-5 w-5" aria-hidden /> Draft questions</>}
+          </button>
+        </form>
+      </div>
     </main>
   );
 }

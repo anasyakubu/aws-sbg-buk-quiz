@@ -1,25 +1,41 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Flame } from 'lucide-react';
 import type { LeaderboardEntry } from '../lib/types';
+import { Avatar } from './art';
 
-export function LeaderboardList({ entries, highlightId }: { entries: LeaderboardEntry[] | any[]; highlightId?: string }) {
-  if (!entries.length) return <p className="py-6 text-center text-sm text-ink/45 dark:text-fog/45">No scores yet.</p>;
+const MEDALS = ['#FFC233', '#D6DCE8', '#F0A26B'];
+
+interface Props {
+  entries: (Pick<LeaderboardEntry, 'rank' | 'playerId' | 'name' | 'score'> & Partial<LeaderboardEntry>)[];
+  highlightId?: string;
+  dark?: boolean;
+}
+
+export function LeaderboardList({ entries, highlightId, dark = false }: Props) {
+  if (!entries.length) return <p className={`py-6 text-center text-sm ${dark ? 'text-white/70' : 'text-muted'}`}>No scores yet.</p>;
   return (
-    <ol className="space-y-1.5">
+    <ol className="space-y-2">
       <AnimatePresence initial={false}>
-        {entries.map(e => (
-          <motion.li key={e.playerId} layout
-            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 ${e.playerId === highlightId
-              ? 'bg-amber-aws/15 ring-1 ring-amber-aws/50'
-              : 'bg-black/[0.04] dark:bg-white/[0.06]'}`}>
-            <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md font-mono text-[13px] font-bold ${e.rank === 1 ? 'bg-amber-aws text-ink' : 'bg-ink text-paper dark:bg-paper dark:text-ink'}`}>{e.rank}</span>
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold">{e.name}</span>
-            {e.streak >= 2 && <span className="flex items-center gap-0.5 text-[12px] font-bold text-amber-dark dark:text-amber-aws"><Flame className="h-3.5 w-3.5" aria-hidden />{e.streak}</span>}
-            <span className="font-mono text-sm font-bold tabular-nums">{e.score.toLocaleString()}</span>
-          </motion.li>
-        ))}
+        {entries.map(e => {
+          const me = e.playerId === highlightId;
+          return (
+            <motion.li key={e.playerId} layout
+              initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              className={`flex items-center gap-3 rounded-2xl border-2 border-ink px-3 py-2 text-ink ${me ? 'bg-sun shadow-pop-ink' : 'bg-white'}`}>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink font-display text-sm font-extrabold"
+                style={{ background: MEDALS[e.rank - 1] ?? '#F3EEFF' }}>{e.rank}</span>
+              <Avatar name={e.name} size={32} />
+              <span className="min-w-0 flex-1 truncate font-bold">{e.name}{me && <span className="font-semibold"> (you)</span>}</span>
+              {(e.streak ?? 0) >= 2 && (
+                <span className="flex items-center gap-0.5 rounded-full bg-[#FF8A5B] px-2 py-0.5 text-[12px] font-extrabold" title={`${e.streak} correct in a row`}>
+                  <Flame className="h-3.5 w-3.5" aria-hidden />{e.streak}
+                </span>
+              )}
+              <span className="font-display text-lg font-extrabold tabular-nums">{e.score.toLocaleString()}</span>
+            </motion.li>
+          );
+        })}
       </AnimatePresence>
     </ol>
   );

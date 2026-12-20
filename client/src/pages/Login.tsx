@@ -3,14 +3,16 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
-import { Field, Spinner } from '../components/ui';
+import { Alert, Field, Spinner } from '../components/ui';
 import { GoogleButton } from '../components/GoogleButton';
+import { AuthShell } from '../components/AuthShell';
 import { googleErrorMessage } from '../lib/authErrors';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -18,38 +20,43 @@ export default function Login() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
+    setError('');
     try {
-      const { token, user } = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+      const { token, user } = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: email.trim().toLowerCase(), password }) }, false);
       signIn(token, user);
       navigate('/dashboard');
     } catch (err: any) {
+      setError(err.message);
       toast.error(err.message);
     } finally { setBusy(false); }
   };
 
   return (
-    <main className="mx-auto flex max-w-md flex-col px-4 pt-12">
-      <h1 className="text-2xl font-extrabold tracking-tight">Welcome back</h1>
-      <p className="mt-1 text-sm text-ink/55 dark:text-fog/55">Sign in to create and host quizzes.</p>
-      {googleError && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-600/10 px-3.5 py-2.5 text-sm font-medium text-red-700 dark:text-red-400">
-          {googleError}
-        </p>
-      )}
-      <form onSubmit={submit} className="card mt-6 space-y-4 p-6">
+    <AuthShell title="Welcome back" subtitle="Sign in to create and host quizzes." mood="wave" caption="Your quizzes are right where you left them."
+      footer={<>New here? <Link to="/register" className="font-bold text-text underline decoration-violet decoration-2 underline-offset-4">Create an account</Link></>}>
+      <form onSubmit={submit} className="space-y-4">
+        {googleError && <Alert>{googleError}</Alert>}
         <Field label="Email" htmlFor="email">
           <input id="email" type="email" required autoComplete="email" className="input" value={email} onChange={e => setEmail(e.target.value)} />
         </Field>
         <Field label="Password" htmlFor="password">
           <input id="password" type="password" required autoComplete="current-password" className="input" value={password} onChange={e => setPassword(e.target.value)} />
         </Field>
+        {error && <Alert>{error}</Alert>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? <Spinner /> : 'Sign in'}</button>
+        <Divider />
         <GoogleButton />
       </form>
-      <p className="mt-5 text-center text-sm text-ink/60 dark:text-fog/60">
-        New here? <Link to="/register" className="font-semibold text-amber-dark hover:underline dark:text-amber-aws">Create an account</Link>
-      </p>
-    </main>
+    </AuthShell>
+  );
+}
+
+export function Divider() {
+  return (
+    <div className="flex items-center gap-3 text-[13px] font-bold text-muted" aria-hidden>
+      <span className="h-0.5 flex-1 bg-line/15" />or<span className="h-0.5 flex-1 bg-line/15" />
+    </div>
   );
 }

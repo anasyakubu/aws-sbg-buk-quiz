@@ -35,12 +35,12 @@ export function InstallApp() {
     if (choice.outcome === 'accepted') setPrompt(null);
   };
   return (
-    <div className="mt-5 flex w-full max-w-md flex-col items-center gap-2">
-      <button type="button" onClick={install} className="btn-ghost w-full sm:w-auto">
+    <div className="flex flex-col items-start gap-2">
+      <button type="button" onClick={install} className="inline-flex items-center gap-2 rounded-xl px-1 py-1 text-[15px] font-bold underline decoration-2 underline-offset-4 hover:decoration-violet">
         <Download className="h-4 w-4" aria-hidden /> Install quiz app
       </button>
       {help && (
-        <p role="status" className="rounded-lg border border-black/10 bg-paper px-4 py-3 text-center text-sm dark:border-ink-line dark:bg-ink-soft">
+        <p role="status" className="card-flat max-w-md px-4 py-3 text-sm">
           <Share2 className="mr-1 inline h-4 w-4" aria-hidden />
           On iPhone, open in Safari, tap Share, then <strong>Add to Home Screen</strong>.
           On Android, open the browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.
